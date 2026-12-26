@@ -61,7 +61,9 @@ pictures) in scope; chatmo-only (a sister app / framework is out of scope).
 
 1. Publish `lexicons/space/chatmo/home.json` and the updated
    `lexicons/space/chatmo/community.json` (`goat lex publish --update`) before
-   deploying the scope change; re-consent follows.
+   deploying the scope change; re-consent follows. Done 2026-12-26 evening:
+   `home` and the updated `community` published with `goat lex publish --update`;
+   all eighteen schemas green.
 2. Roadmap notes are issues #144 (chatmo theme settings), #145 (chatmo settings
    page), #146 (chatmo profile page/mechanism) - P2-later.
 

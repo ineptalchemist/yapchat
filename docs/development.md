@@ -350,24 +350,20 @@ records `home`, `media`, `member`, `message`, `post`, `profile`, `story`,
 `storyComment`) and eight invite rendezvous XRPC method schemas
 (`inviteCreate`, `inviteList`, `inviteClaim`, `inviteConfirm`, `inviteAbort`,
 `inviteDecline`, `inviteCancel`, `inviteAck`; `inviteList` is a query, the
-other seven are procedures). The seven non-D39 schemas (community plus media,
-member, post, profile, story, storyComment) are published as
+other seven are procedures). All eighteen are published as
 `com.atproto.lexicon.schema` records (rkey = NSID) from the publisher account
 `chatmo.bsky.social`
-(`did:plc:yykl2qldpspy4hcqzaif4jdb`). The Cloudflare TXT
-`_lexicon.chatmo.space = did=did:plc:yykl2qldpspy4hcqzaif4jdb` was set and all
-seven records were published and verified with `goat` v0.2.11 on 2026-12-25:
-`goat lex resolve --did` returns the publisher DID for each, `goat lex status`
-is green for all seven, and the publisher PDS serves the
-`com.atproto.lexicon.schema` records. The eight invite method schemas
-(`invite*.json`) were published and verified from the same account on
-2026-12-26 (#112), and the two direct-message schemas (`direct` and `message`,
-D39, #113) followed the same day: `goat lex status` is green for those
-seventeen published schemas and `goat lex resolve --did` returns the publisher
-DID for each. **Pending (D42, #139):** the new `home` schema and the updated
-`community` schema (whose `collections` now includes `space.chatmo.home`) are
-not yet published; publish them with `goat lex publish --update
-lexicons/space/chatmo/` before deploying the D42 scope change. The NSID
+(`did:plc:yykl2qldpspy4hcqzaif4jdb`); the Cloudflare TXT
+`_lexicon.chatmo.space = did=did:plc:yykl2qldpspy4hcqzaif4jdb` is set. The
+seven non-D39 schemas (community plus media, member, post, profile, story,
+storyComment) were published and verified with `goat` v0.2.11 on 2026-12-25;
+the eight invite method schemas (`invite*.json`) followed on 2026-12-26
+(#112), the two direct-message schemas (`direct` and `message`, D39, #113) the
+same day, and the D42 `home` schema plus the updated `community` schema (whose
+`collections` now includes `space.chatmo.home`) on 2026-12-26 evening. Since
+then `goat lex status lexicons/space/chatmo/` is green for all eighteen,
+`goat lex resolve --did` returns the publisher DID for each, and the publisher
+PDS serves the records. The NSID
 authority is `space.chatmo`, reversed to `chatmo.space` (publishing guide,
 checked 2026-12-23).
 `space.chatmo.community` carries `"title": "chatmo"`, which a PDS shows on the
@@ -420,7 +416,7 @@ Run from the repo root. Preflight needs no credentials:
 
 ```sh
 goat lex check-dns lexicons/space/chatmo/   # all lexicon schema NSIDs resolved successfully
-goat lex status lexicons/space/chatmo/      # seventeen published schemas green; home + updated community pending publish (D42)
+goat lex status lexicons/space/chatmo/      # all eighteen schemas green (published 2026-12-26)
 goat lex lint lexicons/space/chatmo/        # home, community, direct and message green; older records warn missing description, invite methods warn reserved field name `id`
 ```
 
@@ -437,9 +433,29 @@ not keep it there either):
 export GOAT_USERNAME='<publisher handle or DID>'
 printf 'publisher app password: '; read -r -s GOAT_PASSWORD; echo
 export GOAT_PASSWORD
-goat lex publish --update lexicons/space/chatmo/  # to publish pending home + updated community (D42); existing unchanged schemas skipped, changed community updated
+goat lex publish --update lexicons/space/chatmo/  # publishes new/changed schemas; unchanged schemas skipped
 unset GOAT_USERNAME GOAT_PASSWORD
 ```
+
+On the owner's machine the publisher app password is saved (mode 0600) at
+`~/.config/chatmo/publisher-app-password`, so it never has to be typed or
+echoed. In fish (the owner's shell; bash's `read -r -s` is not a fish option):
+
+```fish
+cd ~/Projects/chatmo
+set -gx GOAT_USERNAME 'chatmo.bsky.social'
+set -gx GOAT_PASSWORD (cat ~/.config/chatmo/publisher-app-password | string trim)
+goat lex publish --update lexicons/space/chatmo/
+set -e GOAT_USERNAME GOAT_PASSWORD
+goat lex status lexicons/space/chatmo/
+```
+
+To type the password by hand in fish instead use
+`read -s -P 'publisher app password: ' GOAT_PASSWORD` followed by
+`set -gx GOAT_PASSWORD $GOAT_PASSWORD`. `goat lex status` colours: green = in
+sync, purple = local and remote differ, orange = local only, red circle =
+remote only; a fresh publish can show purple briefly until the PDS catches
+up, so re-run `goat lex status` before worrying.
 
 Environment credentials are used for an ephemeral session. `goat account
 login` is the alternative, but it stores the app password and tokens in
